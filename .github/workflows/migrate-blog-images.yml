@@ -1,0 +1,25 @@
+name: Migrate blog images
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - run: python3 tools/blog-migration/migrate.py
+      - name: Commit migrated images
+        run: |
+          git config user.name "RealBeBetter"
+          git config user.email "swrely@qq.com"
+          git add blog
+          git commit -m "feat: add migrated blog images in WebP"
+          git push origin master
