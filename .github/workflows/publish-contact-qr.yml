@@ -1,0 +1,35 @@
+name: Publish contact QR
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: Decode and convert QR image
+        run: |
+          python3 - <<'PY'
+          import base64, io
+          from PIL import Image
+          data = base64.b64decode(open('tools/blog-migration/contact-qr.b64').read())
+          im = Image.open(io.BytesIO(data)).convert('RGB')
+          im.save('blog/contact-wechat.webp', 'WEBP', lossless=True)
+          print(im.size)
+          PY
+      - name: Commit QR image
+        run: |
+          git config user.name "RealBeBetter"
+          git config user.email "swrely@qq.com"
+          git add blog/contact-wechat.webp
+          git rm -q tools/blog-migration/contact-qr.b64
+          git commit -m "feat: update WeChat contact QR code"
+          git push origin master
