@@ -1,0 +1,20 @@
+name: Move blog migration tools
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Move tools/blog-migration to blog/migration
+        run: |
+          git config user.name "RealBeBetter"
+          git config user.email "swrely@qq.com"
+          git mv tools/blog-migration blog/migration
+          git commit -m "refactor: move blog migration tools under blog/"
+          git push origin master
